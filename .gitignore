@@ -1,0 +1,7 @@
+# Temporary files and scratch scripts
+scratch/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini

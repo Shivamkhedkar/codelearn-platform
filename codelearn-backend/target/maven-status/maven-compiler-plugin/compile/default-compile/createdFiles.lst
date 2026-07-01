@@ -1,0 +1,12 @@
+com\codelearn\backend\BackendApplication.class
+com\codelearn\backend\model\Note.class
+com\codelearn\backend\controller\AuthController.class
+com\codelearn\backend\model\Cheatsheet.class
+com\codelearn\backend\repository\UserRepository.class
+com\codelearn\backend\model\Lesson.class
+com\codelearn\backend\controller\CurriculumController.class
+com\codelearn\backend\controller\StudentController.class
+com\codelearn\backend\repository\LessonRepository.class
+com\codelearn\backend\model\User.class
+com\codelearn\backend\repository\CheatsheetRepository.class
+com\codelearn\backend\repository\NoteRepository.class

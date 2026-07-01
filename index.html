@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeLearn – Learn HTML, CSS & JS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">&lt;/&gt;</div>
+      <div class="logo-text">Code<span>Learn</span></div>
+    </div>
+
+    <div id="student-nav-menu">
+      <div class="sidebar-section">Learn</div>
+      <div class="nav-item active" data-page="home" onclick="showPage('home')">
+        <div class="nav-dot"></div> 🏠 Dashboard
+      </div>
+      <div class="nav-item" data-page="learn" onclick="showPage('learn')">
+        <div class="nav-dot"></div> 📚 Lessons
+        <span class="badge" id="lesson-badge">0</span>
+      </div>
+      <div class="nav-item" data-page="notes" onclick="showPage('notes')">
+        <div class="nav-dot"></div> 📝 My Notes
+        <span class="badge" id="notes-count-badge">0</span>
+      </div>
+      <div class="nav-item" data-page="shared-notes" onclick="showPage('shared-notes')">
+        <div class="nav-dot"></div> 📢 Study Guides
+        <span class="badge" id="shared-notes-badge" style="background:var(--accent-html)">0</span>
+      </div>
+
+      <div class="sidebar-section">Practice</div>
+      <div class="nav-item" data-page="quiz" onclick="showPage('quiz')">
+        <div class="nav-dot"></div> ❓ Quiz
+      </div>
+      <div class="nav-item" data-page="cheatsheet" onclick="showPage('cheatsheet')">
+        <div class="nav-dot"></div> 🗒️ Cheat Sheet
+      </div>
+      <div class="nav-item" data-page="playground" onclick="showPage('playground')">
+        <div class="nav-dot"></div> 💻 Playground
+      </div>
+      <div class="nav-item" data-page="leaderboard" onclick="showPage('leaderboard')">
+        <div class="nav-dot"></div> 🏆 Leaderboard
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="sp-label">
+          <span>Overall Progress</span>
+          <span id="prog-pct">0%</span>
+        </div>
+        <div class="sp-bar"><div class="sp-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div id="admin-nav-menu" style="display:none">
+      <div class="sidebar-section">Admin Portal</div>
+      <div class="nav-item" data-page="admin-dashboard" onclick="showPage('admin-dashboard')">
+        <div class="nav-dot"></div> 📊 Summary Stats
+      </div>
+      <div class="nav-item" data-page="admin-users" onclick="showPage('admin-users')">
+        <div class="nav-dot"></div> 👥 Manage Users
+      </div>
+      <div class="nav-item" data-page="admin-lessons" onclick="showPage('admin-lessons')">
+        <div class="nav-dot"></div> 📚 Edit Lessons
+      </div>
+      <div class="nav-item" data-page="admin-tasks" onclick="showPage('admin-tasks')">
+        <div class="nav-dot"></div> 📋 Edit Lab Tasks
+      </div>
+      <div class="nav-item" data-page="admin-quizzes" onclick="showPage('admin-quizzes')">
+        <div class="nav-dot"></div> ❓ Edit Quizzes
+      </div>
+      <div class="nav-item" data-page="admin-cheatsheets" onclick="showPage('admin-cheatsheets')">
+        <div class="nav-dot"></div> 🗒️ Edit Sheets
+      </div>
+      <div class="nav-item" data-page="admin-notes" onclick="showPage('admin-notes')">
+        <div class="nav-dot"></div> 📢 Publish Notes
+      </div>
+    </div>
+
+    <div class="sidebar-footer" style="margin-top:auto;padding:12px 14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Theme</span>
+        <select id="theme-select" onchange="changeTheme(this.value)" style="background:var(--bg);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;border-radius:6px;padding:3px 8px;outline:none;cursor:pointer">
+          <option value="dark">🌌 Dark</option>
+          <option value="light">☀️ Light</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sidebar-username">Guest</span>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <!-- Mobile Sidebar Toggle -->
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <h2 id="page-title">Dashboard</h2>
+      <div class="streak-pill">🔥 <span id="streak-num">1</span><span class="hide-mobile"> day streak</span></div>
+      <div class="xp-pill">⭐ <span id="xp-num">0</span><span class="hide-mobile"> XP</span></div>
+      
+      <!-- Notification Bell -->
+      <div class="bell-container" id="bell-container" onclick="toggleNotifications(event)">
+        <span class="bell-icon">🔔</span>
+        <span class="bell-badge" id="bell-badge">0</span>
+        
+        <div class="notif-tray" id="notif-tray" onclick="event.stopPropagation()">
+          <div class="notif-header">
+            <span>Notifications</span>
+            <button onclick="clearAllNotifications(event)" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer">Clear All</button>
+          </div>
+          <div class="notif-list" id="notif-list">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div id="announcement-banner-container"></div>
+      <div class="hero">
+        <h1>Learn to Code,<br><span>One Step at a Time</span></h1>
+        <p>Master HTML, CSS & JavaScript with bite-sized lessons, interactive quizzes, and your own personal notes.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="showPage('learn')">🚀 Start Learning</button>
+          <button class="btn btn-ghost" onclick="showPage('quiz')">❓ Take a Quiz</button>
+        </div>
+      </div>
+
+      <div class="section-title">Your Learning Tracks</div>
+      <div class="grid-3" style="margin-bottom:28px">
+        <div class="track-card html card-3d" onclick="startTrack('html')">
+          <div class="track-icon">🌐</div>
+          <div class="track-title">HTML</div>
+          <div class="track-desc">The skeleton of the web. Learn tags, structure, forms, tables, and semantic markup.</div>
+          <div class="track-meta">
+            <span class="tag">Beginner</span>
+            <span class="tag">5 Lessons</span>
+          </div>
+        </div>
+        <div class="track-card css card-3d" onclick="startTrack('css')">
+          <div class="track-icon">🎨</div>
+          <div class="track-title">CSS</div>
+          <div class="track-desc">Make pages beautiful. Colors, layout, flexbox, grid, animations, and more.</div>
+          <div class="track-meta">
+            <span class="tag">Beginner</span>
+            <span class="tag">5 Lessons</span>
+          </div>
+        </div>
+        <div class="track-card js card-3d" onclick="startTrack('js')">
+          <div class="track-icon">⚡</div>
+          <div class="track-title">JavaScript</div>
+          <div class="track-desc">Add interactivity. Variables, functions, DOM manipulation, events, and logic.</div>
+          <div class="track-meta">
+            <span class="tag">Intermediate</span>
+            <span class="tag">5 Lessons</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Your Stats</div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-css)" id="stat-lessons">0</div>
+          <div class="stat-label">Lessons Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-js)" id="stat-quizzes">0</div>
+          <div class="stat-label">Quizzes Taken</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--success)" id="stat-notes">0</div>
+          <div class="stat-label">Notes Saved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-blue)" id="stat-labs">0</div>
+          <div class="stat-label">Labs Finished</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-html)" id="stat-xp">0</div>
+          <div class="stat-label">Total XP</div>
+          <div id="stat-rank-title" style="font-size:11px;color:var(--muted);margin-top:6px;font-weight:600">💻 Code Initiate</div>
+        </div>
+      </div>
+
+      <div class="section-title">🏆 Unlocked Achievements</div>
+      <div class="stats-row" id="badges-grid" style="margin-bottom: 28px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr))">
+        <!-- Loaded dynamically -->
+      </div>
+
+      <div class="section-title">✨ Cosmetic Rewards (XP Milestones)</div>
+      <div class="stats-row" style="margin-bottom: 28px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+        <div class="stat-card" id="reward-matrix" style="padding: 16px; border: 1px solid var(--border); transition: all 0.3s ease;">
+          <div style="font-size: 26px; margin-bottom: 6px;">🌌</div>
+          <div style="font-size: 13px; font-weight: 700; color: var(--text)">Matrix Rain Canvas</div>
+          <div style="font-size: 10px; color: var(--muted); margin-top: 4px">Unlocks at 200 XP</div>
+          <span class="badge" id="reward-matrix-status" style="margin-top: 10px; display: inline-block; padding: 2px 8px; font-size: 10px; background: var(--border); color: var(--muted)">Locked</span>
+        </div>
+        <div class="stat-card" id="reward-cyberpunk" style="padding: 16px; border: 1px solid var(--border); transition: all 0.3s ease;">
+          <div style="font-size: 26px; margin-bottom: 6px;">⚡</div>
+          <div style="font-size: 13px; font-weight: 700; color: var(--text)">Neon Cyberpunk Editor</div>
+          <div style="font-size: 10px; color: var(--muted); margin-top: 4px">Unlocks at 500 XP</div>
+          <span class="badge" id="reward-cyberpunk-status" style="margin-top: 10px; display: inline-block; padding: 2px 8px; font-size: 10px; background: var(--border); color: var(--muted)">Locked</span>
+        </div>
+      </div>
+
+      <div class="section-title">Quick Tips</div>
+      <div class="grid-2">
+        <div class="note-card">
+          <div class="note-header">
+            <div class="note-title">💡 How to learn fastest</div>
+            <span class="note-topic css">Tip</span>
+          </div>
+          <div class="note-body">Read a lesson → Take notes → Do the quiz → Repeat. Practice beats passive reading every time.</div>
+        </div>
+        <div class="note-card">
+          <div class="note-header">
+            <div class="note-title">🎯 Your goal today</div>
+            <span class="note-topic js">Goal</span>
+          </div>
+          <div class="note-body">Complete at least 1 lesson and take 1 quiz. Small steps make big progress over time!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES PAGE -->
+    <div class="page" id="page-notes">
+      <div class="notes-toolbar">
+        <input class="search-box" placeholder="🔍 Search notes..." id="note-search" oninput="filterNotes()">
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="setNoteFilter('all',this)">All</div>
+          <div class="filter-tab" onclick="setNoteFilter('html',this)">HTML</div>
+          <div class="filter-tab" onclick="setNoteFilter('css',this)">CSS</div>
+          <div class="filter-tab" onclick="setNoteFilter('js',this)">JS</div>
+        </div>
+        <button class="btn btn-primary" onclick="toggleAddNote()">+ Add Note</button>
+      </div>
+
+      <div class="add-note-form" id="add-note-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Note Title *</label>
+            <input class="form-input" id="note-title-input" placeholder="e.g. Flexbox Tips">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Topic</label>
+            <select class="form-select" id="note-topic-select">
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="js">JavaScript</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note Content</label>
+          <textarea class="form-textarea" id="note-body-input" placeholder="Write what you learned..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Code Snippet (optional)</label>
+          <textarea class="form-textarea" id="note-code-input" placeholder="Paste code here..." style="font-family:var(--mono);font-size:12px;color:#a8d8ea"></textarea>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveNote()">💾 Save Note</button>
+          <button class="btn btn-ghost" onclick="toggleAddNote()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="notes-grid">
+        <div style="color:var(--muted);font-size:14px;grid-column:1/-1;text-align:center;padding:48px 0">
+          📝 No notes yet. Add your first note above!
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARED NOTES PAGE (STUDY GUIDES) -->
+    <div class="page" id="page-shared-notes">
+      <div class="notes-toolbar">
+        <input class="search-box" placeholder="🔍 Search study guides..." id="shared-note-search" oninput="filterSharedNotes()">
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="setSharedNoteFilter('all',this)">All</div>
+          <div class="filter-tab" onclick="setSharedNoteFilter('html',this)">HTML</div>
+          <div class="filter-tab" onclick="setSharedNoteFilter('css',this)">CSS</div>
+          <div class="filter-tab" onclick="setSharedNoteFilter('js',this)">JS</div>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="shared-notes-grid">
+        <div style="color:var(--muted);font-size:14px;grid-column:1/-1;text-align:center;padding:48px 0">
+          📢 No study guides shared by the admin yet.
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYGROUND PAGE -->
+    <div class="page" id="page-playground">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div class="section-title" style="margin:0">Interactive Code Sandbox</div>
+        <button class="btn btn-primary" onclick="runPlaygroundCode()">⚡ Run Code</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:20px;min-height:550px">
+        <!-- Input editors panel -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="note-card" style="padding:14px;flex:1;display:flex;flex-direction:column">
+            <div style="font-size:11px;font-weight:700;color:var(--accent-html);text-transform:uppercase;margin-bottom:6px">HTML (Structure)</div>
+            <textarea id="pg-html" style="flex:1;width:100%;height:120px;background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:10px;color:#e6edf3;font-family:var(--mono);font-size:12px;outline:none;resize:none" placeholder="<h1>Hello World</h1>"></textarea>
+          </div>
+          <div class="note-card" style="padding:14px;flex:1;display:flex;flex-direction:column">
+            <div style="font-size:11px;font-weight:700;color:var(--accent-css);text-transform:uppercase;margin-bottom:6px">CSS (Styling)</div>
+            <textarea id="pg-css" style="flex:1;width:100%;height:120px;background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:10px;color:#e6edf3;font-family:var(--mono);font-size:12px;outline:none;resize:none" placeholder="h1 { color: #a855f7; }"></textarea>
+          </div>
+          <div class="note-card" style="padding:14px;flex:1;display:flex;flex-direction:column">
+            <div style="font-size:11px;font-weight:700;color:var(--accent-js);text-transform:uppercase;margin-bottom:6px">JavaScript (Logic)</div>
+            <textarea id="pg-js" style="flex:1;width:100%;height:120px;background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:10px;color:#e6edf3;font-family:var(--mono);font-size:12px;outline:none;resize:none" placeholder="console.log('Running!');"></textarea>
+          </div>
+        </div>
+
+        <!-- Output viewport panel -->
+        <div class="note-card" style="padding:14px;display:flex;flex-direction:column;min-height:400px">
+          <div style="font-size:11px;font-weight:700;color:var(--accent-blue);text-transform:uppercase;margin-bottom:6px">Live Preview Output</div>
+          <iframe id="pg-output" style="flex:1;width:100%;background:#ffffff;border:1px solid var(--border);border-radius:8px" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ PAGE -->
+    <div class="page" id="page-quiz">
+      <!-- LEVEL MAP VIEW -->
+      <div id="quiz-level-map">
+        <div class="filter-tabs" style="margin-bottom: 20px; justify-content: flex-start;">
+          <div class="filter-tab active" id="tab-quiz-html" onclick="switchQuizTrack('html')">HTML Track</div>
+          <div class="filter-tab" id="tab-quiz-css" onclick="switchQuizTrack('css')">CSS Track</div>
+          <div class="filter-tab" id="tab-quiz-js" onclick="switchQuizTrack('js')">JS Track</div>
+        </div>
+        <div class="level-progress-banner" id="level-progress-banner" style="background:var(--card); border:1px solid var(--border); padding:12px 20px; border-radius:12px; font-weight:600; margin-bottom:20px; font-size:14px;">
+          Progress: <span id="quiz-track-unlocked" style="color:var(--accent-css)">1</span>/100 Levels Completed
+        </div>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+
+      <!-- QUIZ EXECUTION AREA -->
+      <div class="quiz-container" id="quiz-area" style="display:none">
+        <div class="quiz-progress">
+          <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quiz-prog-fill" style="width:0%"></div></div>
+          <div class="quiz-counter" id="quiz-counter">Level 1 Question</div>
+        </div>
+        <div class="question-card" id="question-card">
+          <div class="q-topic" id="q-topic">HTML</div>
+          <div class="q-text" id="q-text">What does HTML stand for?</div>
+          <div class="q-code" id="q-code" style="display:none"></div>
+          <div class="options" id="options"></div>
+          <div class="explain-box" id="explain-box"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn btn-ghost" onclick="exitQuiz()">Exit Quiz</button>
+        </div>
+      </div>
+
+      <!-- QUIZ RESULT VIEW -->
+      <div class="quiz-result" id="quiz-result">
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <div class="result-score" id="result-score">Success!</div>
+        <div class="result-label" id="result-label">Level 1 Cleared!</div>
+        <div class="result-breakdown">
+          <div class="rb-item"><div class="rb-num" style="color:var(--success)" id="quiz-result-xp">+50</div><div class="rb-label">XP Earned</div></div>
+          <div class="rb-item"><div class="rb-num" style="color:var(--accent-js)" id="next-unlocked-level">Level 2</div><div class="rb-label">Status</div></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+          <button class="btn btn-primary" id="btn-next-level" onclick="startNextLevelQuiz()">Next Level ▶</button>
+          <button class="btn btn-ghost" onclick="exitQuiz()">Back to Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARN PAGE -->
+    <div class="page" id="page-learn">
+      <div class="filter-tabs" style="margin-bottom: 20px; justify-content: flex-start;">
+        <div class="filter-tab active" id="tab-learn-all" onclick="switchLearnTrack('all')">All Lessons</div>
+        <div class="filter-tab" id="tab-learn-html" onclick="switchLearnTrack('html')">HTML Study</div>
+        <div class="filter-tab" id="tab-learn-css" onclick="switchLearnTrack('css')">CSS Study</div>
+        <div class="filter-tab" id="tab-learn-js" onclick="switchLearnTrack('js')">JS Study</div>
+      </div>
+      <div class="learn-grid">
+        <div class="lesson-list" id="lesson-list"></div>
+        <div class="lesson-content" id="lesson-content">
+          <p style="color:var(--muted);text-align:center;padding:40px 0">← Select a lesson to begin</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHEATSHEET PAGE -->
+    <div class="page" id="page-cheatsheet">
+      <div class="filter-tabs" style="margin-bottom:20px">
+        <div class="filter-tab active" onclick="setCSFilter('all',this)">All</div>
+        <div class="filter-tab" onclick="setCSFilter('html',this)">HTML</div>
+        <div class="filter-tab" onclick="setCSFilter('css',this)">CSS</div>
+        <div class="filter-tab" onclick="setCSFilter('js',this)">JS</div>
+      </div>
+      <div class="cheatsheet-grid" id="cheatsheet-grid"></div>
+    </div>
+    <!-- LEADERBOARD PAGE -->
+    <div class="page" id="page-leaderboard">
+      <div class="section-title">🏆 Global CodeLearn Leaderboard</div>
+      <div class="note-card" style="padding: 24px; border: 1px solid var(--border)">
+        <p style="color:var(--muted); font-size:13.5px; margin-bottom:20px; line-height: 1.6">
+          Compare your progress against other learners on the platform. Build your XP score by completing lessons, passing quizzes, and submitting coding labs to rank up!
+        </p>
+        <div class="admin-table-container" style="overflow-x:auto">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13.5px">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border); color:var(--muted); font-weight:700">
+                <th style="padding:12px 16px; width:80px">Rank</th>
+                <th style="padding:12px 16px">Username</th>
+                <th style="padding:12px 16px">Coding Rank Title</th>
+                <th style="padding:12px 16px; text-align:right">Total XP</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-table-body">
+              <!-- Loaded dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN SUMMARY DASHBOARD -->
+    <div class="page" id="page-admin-dashboard">
+      <div class="stats-row" id="admin-stats-row" style="margin-bottom: 24px;">
+        <!-- Summary cards dynamically loaded -->
+      </div>
+      <div class="section-title">Admin Controls & Actions</div>
+      <div class="grid-2">
+        <div class="note-card" style="border: 1px solid var(--accent-css)">
+          <div class="note-header">
+            <div class="note-title">📢 Broadcast Dashboard Announcement</div>
+            <span class="note-topic css">Broadcast</span>
+          </div>
+          <div class="note-body" style="padding-top:10px">
+            <textarea id="admin-announce-input" class="try-box-input" style="height:80px;margin-bottom:12px" placeholder="Write announcement banner text here (HTML supported)..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="saveAnnouncement()">Publish Announcement</button>
+              <button class="btn btn-danger" onclick="clearAnnouncement()">Clear</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="note-card" style="border: 1px solid var(--accent-blue)">
+          <div class="note-header">
+            <div class="note-title">⚙️ Backup & Database Actions</div>
+            <span class="note-topic js">System</span>
+          </div>
+          <div class="note-body" style="padding-top:10px">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Export all users, custom lessons, and quiz changes to a backup file, or restore from one.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="exportDatabase()">📥 Export</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('import-db-file').click()">📤 Import</button>
+              <input type="file" id="import-db-file" accept=".json" style="display:none" onchange="importDatabase(event)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN USERS MANAGER -->
+    <div class="page" id="page-admin-users">
+      <div class="section-title">Registered Users Console</div>
+      <div class="admin-table-container" style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px">
+        <table class="admin-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+              <th style="padding:12px">Username</th>
+              <th style="padding:12px">XP Level</th>
+              <th style="padding:12px">Lessons Done</th>
+              <th style="padding:12px">Labs Finished</th>
+              <th style="padding:12px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-table-body">
+            <!-- Loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN LESSONS MANAGER -->
+    <div class="page" id="page-admin-lessons">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div class="section-title" style="margin:0">Manage Lessons Database</div>
+        <button class="btn btn-primary" onclick="openAddLessonModal()">➕ Add New Lesson</button>
+      </div>
+      <div class="admin-table-container" style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px">
+        <table class="admin-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+              <th style="padding:12px">ID</th>
+              <th style="padding:12px">Track</th>
+              <th style="padding:12px">Title</th>
+              <th style="padding:12px">Try Prompt</th>
+              <th style="padding:12px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-lessons-table-body">
+            <!-- Loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN QUIZ MANAGER -->
+    <div class="page" id="page-admin-quizzes">
+      <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap">
+        <div class="section-title" style="margin:0">Manage Quiz Levels</div>
+        <select id="admin-quiz-track-select" class="try-box-input" style="width:140px;padding:8px" onchange="loadAdminQuizLevels()">
+          <option value="html">HTML Track</option>
+          <option value="css">CSS Track</option>
+          <option value="js">JS Track</option>
+        </select>
+        <select id="admin-quiz-level-select" class="try-box-input" style="width:140px;padding:8px" onchange="loadAdminQuizLevelDetails()">
+          <!-- Options loaded dynamically -->
+        </select>
+      </div>
+      
+      <div class="note-card" style="padding:20px">
+        <h3 id="admin-quiz-level-title" style="margin-bottom:14px;color:var(--accent-css)">Level Details</h3>
+        <div class="form-group" style="margin-bottom:12px">
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Topic Name</label>
+          <input type="text" id="admin-quiz-topic-name" class="try-box-input" placeholder="e.g. doctype">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Tag / Property / Function syntax</label>
+          <input type="text" id="admin-quiz-topic-tag" class="try-box-input" placeholder="e.g. &lt;!DOCTYPE html&gt;">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Target Description / Purpose</label>
+          <textarea id="admin-quiz-topic-desc" class="try-box-input" style="height:60px" placeholder="e.g. tells the browser to expect HTML5 document type"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveAdminQuizLevel()">Save Level Changes</button>
+      </div>
+    </div>
+
+    <!-- ADMIN CHEATSHEETS MANAGER -->
+    <div class="page" id="page-admin-cheatsheets">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div class="section-title" style="margin:0">Manage Cheat Sheets</div>
+        <button class="btn btn-primary" onclick="openAddCSModal()">➕ Add Snippet</button>
+      </div>
+      <div class="admin-table-container" style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px">
+        <table class="admin-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+              <th style="padding:12px">Topic</th>
+              <th style="padding:12px">Title</th>
+              <th style="padding:12px">Snippet Code</th>
+              <th style="padding:12px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-cheatsheets-table-body">
+            <!-- Loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN TASKS MANAGER -->
+    <div class="page" id="page-admin-tasks">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div class="section-title" style="margin:0">Manage Lab Coding Tasks</div>
+      </div>
+      <div class="admin-table-container" style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px">
+        <table class="admin-table" style="width:100%;border-collapse:collapse;text-align:left;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+              <th style="padding:12px;width:80px">Lesson ID</th>
+              <th style="padding:12px;width:120px">Track</th>
+              <th style="padding:12px">Task Instruction</th>
+              <th style="padding:12px;width:100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tasks-table-body">
+            <!-- Loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN NOTES PAGE -->
+    <div class="page" id="page-admin-notes">
+      <div class="notes-toolbar">
+        <input class="search-box" placeholder="🔍 Search admin notes..." id="admin-note-search" oninput="filterAdminNotes()">
+        <div class="filter-tabs">
+          <div class="filter-tab active" onclick="setAdminNoteFilter('all',this)">All</div>
+          <div class="filter-tab" onclick="setAdminNoteFilter('html',this)">HTML</div>
+          <div class="filter-tab" onclick="setAdminNoteFilter('css',this)">CSS</div>
+          <div class="filter-tab" onclick="setAdminNoteFilter('js',this)">JS</div>
+        </div>
+        <button class="btn btn-primary" onclick="toggleAddAdminNote()">+ Add Note</button>
+      </div>
+
+      <div class="add-note-form" id="add-admin-note-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Note Title *</label>
+            <input class="form-input" id="admin-note-title-input" placeholder="e.g. Flexbox Tips">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Topic</label>
+            <select class="form-select" id="admin-note-topic-select">
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="js">JavaScript</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note Content</label>
+          <textarea class="form-textarea" id="admin-note-body-input" placeholder="Write notes here..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Code Snippet (optional)</label>
+          <textarea class="form-textarea" id="admin-note-code-input" placeholder="Paste code here..." style="font-family:var(--mono);font-size:12px;color:#a8d8ea"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:15px">
+          <label class="form-label">Attach PDF Document (optional)</label>
+          <div class="pdf-upload-container">
+            <input type="file" id="admin-note-pdf-input" accept="application/pdf" style="display:none">
+            <label for="admin-note-pdf-input" class="pdf-upload-trigger">
+              <span class="upload-icon">📤</span>
+              <span class="upload-text">Select PDF File</span>
+            </label>
+            <div id="admin-note-pdf-preview" style="display:none;font-size:11px;margin-top:6px;color:var(--accent-css);font-weight:600"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveAdminNote()">💾 Save Note</button>
+          <button class="btn btn-ghost" onclick="toggleAddAdminNote()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="admin-notes-grid">
+        <div style="color:var(--muted);font-size:14px;grid-column:1/-1;text-align:center;padding:48px 0">
+          📝 No admin notes yet. Add one above!
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- LOGIN SCREEN OVERLAY -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card" data-mode="login">
+    <div class="login-logo">
+      <div class="logo-icon">&lt;/&gt;</div>
+      <div class="logo-text">Code<span>Learn</span></div>
+    </div>
+    <h3 id="login-card-title">Welcome Back</h3>
+    <p id="login-card-subtitle" style="color:var(--muted);font-size:13px;margin-bottom:20px;text-align:center">Sign in to resume your learning track</p>
+    
+    <div id="signup-fields-top" style="display:none">
+      <div class="form-group" style="margin-bottom:14px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Full Name</label>
+        <input type="text" id="login-fullname" class="try-box-input" placeholder="Enter your full name" style="padding:10px 14px">
+      </div>
+    </div>
+    
+    <div class="form-group" style="margin-bottom:14px">
+      <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Username</label>
+      <input type="text" id="login-username" class="try-box-input" placeholder="Enter username" style="padding:10px 14px">
+    </div>
+    
+    <div id="signup-fields-bottom" style="display:none">
+      <div class="form-group" style="margin-bottom:14px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Email Address</label>
+        <input type="email" id="login-email" class="try-box-input" placeholder="e.g. name@gmail.com" style="padding:10px 14px">
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Mobile Number</label>
+        <input type="tel" id="login-mobile" class="try-box-input" placeholder="e.g. 9876543210" style="padding:10px 14px">
+      </div>
+    </div>
+    
+    <div class="form-group" style="margin-bottom:20px">
+      <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Password</label>
+      <input type="password" id="login-password" class="try-box-input" placeholder="Enter password" style="padding:10px 14px">
+    </div>
+    
+    <button class="btn btn-primary" onclick="handleAuthSubmit()" style="width:100%;justify-content:center;margin-bottom:12px">Sign In</button>
+    
+    <div id="google-signin-btn-container" style="display:flex;justify-content:center;margin-bottom:16px;min-height:40px">
+      <div id="google-signin-btn"></div>
+    </div>
+    
+    <div style="text-align:center;font-size:12px;color:var(--muted)">
+      <span id="auth-toggle-text">New to CodeLearn?</span> 
+      <a href="#" id="auth-toggle-link" onclick="toggleAuthMode(event)" style="color:var(--accent-css);font-weight:600;text-decoration:none">Create Account</a>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON EDITOR MODAL -->
+<div class="modal-overlay" id="lesson-modal-overlay">
+  <div class="modal" style="max-width: 600px">
+    <div class="modal-header">
+      <div class="modal-title" id="lesson-modal-title">Add New Lesson</div>
+      <button class="modal-close" onclick="closeLessonModal()">✕</button>
+    </div>
+    <div id="lesson-modal-body">
+      <input type="hidden" id="edit-lesson-id">
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Track</label>
+        <select id="lesson-editor-track" class="try-box-input" style="padding:8px">
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="js">JavaScript</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Title</label>
+        <input type="text" id="lesson-editor-title" class="try-box-input" placeholder="e.g. 1. Introduction to HTML">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Sub-description</label>
+        <input type="text" id="lesson-editor-desc" class="try-box-input" placeholder="Brief subtitle summary">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Lesson Content (HTML allowed)</label>
+        <textarea id="lesson-editor-content" class="try-box-input" style="height:120px" placeholder="Detailed lesson body text..."></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Interactive Challenge Prompt</label>
+        <input type="text" id="lesson-editor-prompt" class="try-box-input" placeholder="e.g. Write paragraph tag wrapping 'Welcome'">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Challenge Answer (Expected Value)</label>
+        <input type="text" id="lesson-editor-answer" class="try-box-input" placeholder="e.g. &lt;p&gt;Welcome&lt;/p&gt;">
+      </div>
+      <button class="btn btn-primary" onclick="saveLessonFromEditor()" style="width:100%;justify-content:center">Save Lesson</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHEATSHEET EDITOR MODAL -->
+<div class="modal-overlay" id="cs-modal-overlay">
+  <div class="modal" style="max-width: 500px">
+    <div class="modal-header">
+      <div class="modal-title" id="cs-modal-title">Add Snippet</div>
+      <button class="modal-close" onclick="closeCSModal()">✕</button>
+    </div>
+    <div id="cs-modal-body">
+      <input type="hidden" id="edit-cs-id">
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Topic</label>
+        <select id="cs-editor-topic" class="try-box-input" style="padding:8px">
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="js">JavaScript</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Title</label>
+        <input type="text" id="cs-editor-title" class="try-box-input" placeholder="e.g. Block Paragraphs">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Code Snippet Snippet</label>
+        <textarea id="cs-editor-code" class="try-box-input" style="height:120px" placeholder="// Code goes here..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveCSFromEditor()" style="width:100%;justify-content:center">Save Snippet</button>
+    </div>
+  </div>
+</div>
+
+<!-- LAB TASK EDITOR MODAL -->
+<div class="modal-overlay" id="task-modal-overlay">
+  <div class="modal" style="max-width: 500px">
+    <div class="modal-header">
+      <div class="modal-title" id="task-modal-title">Edit Coding Task</div>
+      <button class="modal-close" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div id="task-modal-body">
+      <input type="hidden" id="edit-task-lesson-id">
+      <div class="form-group" style="margin-bottom:16px">
+        <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Task Instruction (HTML allowed)</label>
+        <textarea id="task-editor-instruction" class="try-box-input" style="height:150px" placeholder="Write assignment details..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveTaskFromEditor()" style="width:100%;justify-content:center">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Note</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js?v=2.3"></script>
+</body>
+</html>
